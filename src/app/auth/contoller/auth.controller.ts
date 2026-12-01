@@ -1,0 +1,90 @@
+import {NextFunction, Request, Response} from "express";
+import {validateBody} from "../../../common/validation/validate.js";
+import {ForgetPasswordDTO, LoginDTO, RegisterDTO, ResetPasswordDTO} from "../dto/auth.dto.js";
+import {AuthService} from "../service/auth.service.js";
+import { env } from "../../../common/config/env.js";
+import {setAuthCookies} from "../../../common/utils/cookie.js";
+import { toMs } from "../../../common/utils/time.js";
+import { inject, injectable } from "tsyringe";
+import { TOKENS } from "../../../common/di/tokens.js";
+
+@injectable()
+export class AuthController {
+    constructor(@inject(TOKENS.AuthService)private readonly authService: AuthService) {}
+
+    register = async(req: Request, res: Response, next: NextFunction) => {
+        try{
+            // 1. validate req.body
+            const data = await validateBody(RegisterDTO, req.body);
+            // 2. call service
+            const result = await this.authService.register(data);
+            // 3. respond
+            setAuthCookies(res,result.accessToken,result.refreshToken);
+            res.status(201).json(result);
+        } catch(err) {
+            next(err);
+        }
+    }
+
+    login = async(req: Request, res: Response, next: NextFunction)=>{
+        try {
+            const data=await validateBody(LoginDTO,req.body)
+            const result=await this.authService.login(data);
+            setAuthCookies(res, result.accessToken, result.refreshToken);
+            res.status(200).json(result)
+        } catch (error) {
+            next(error)
+        }
+    }
+    forgetPassword=async(req: Request, res: Response, next: NextFunction)=>{
+        try {
+            const data=await validateBody(ForgetPasswordDTO,req.body)
+            await this.authService.forgetPassword(data);
+            res.status(200).json({
+                message:"Email sent with OTP"
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
+
+    resetPassword=async(req: Request, res: Response, next: NextFunction)=>{
+        try {
+            let data= await validateBody(ResetPasswordDTO,req.body);
+            await this.authService.resetPassword(data);
+            res.status(200).json({
+                message: "Password reset successfully, please login again",
+            })
+        } catch (error) {
+            next(error)
+        }
+    }
+
+     refresh = async(req: Request, res: Response, next: NextFunction) => {
+        try {
+            const result = await this.authService.refresh(req.cookies.refresh_token);
+            res.cookie("access_token", result.accessToken, {
+                httpOnly: true,
+                secure: env.isProduction,
+                maxAge: toMs(1, 'h'),
+            });
+            res.status(200).json({message: "success"});
+        } catch(err) {
+            next(err);
+        }
+    }
+
+    acceptInvite = async(req: Request, res: Response, next: NextFunction) => {
+        try{
+            const data = await validateBody(ResetPasswordDTO, req.body);
+            await this.authService.acceptInvite(data);
+            res.status(200).json({
+                "message": "Invitation accepted successfully, please login again",
+            })
+        }
+        catch(err) {
+            next(err);
+        }
+    }
+}
+

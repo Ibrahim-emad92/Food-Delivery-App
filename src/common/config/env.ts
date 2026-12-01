@@ -1,0 +1,56 @@
+import {config} from "dotenv";
+import path from "node:path";
+import z from "zod";
+config({path: path.resolve(import.meta.dirname,'../../../.env')});
+
+const schema = z.object({
+    PORT: z.string().default("3000"),
+    DB_HOST: z.string().default("localhost"),
+    DB_PORT: z.string().default("5432"),
+    DB_USERNAME: z.string().default("postgres"),
+    DB_PASSWORD: z.string(),
+    DB_NAME: z.string(),
+    DB_POOL_MAX: z.string().default("10"),
+    DB_MIGRATION_EXTENSION: z.string(),
+    DB_MIGRATION_DIRECTORY: z.string(),
+    ACCESS_SECRET: z.string(),
+    REFRESH_SECRET: z.string(),
+    ACCESS_EXPIRES_IN: z.string(),
+    REFRESH_EXPIRES_IN: z.string(),
+    CORS_ORIGINS: z.string().default('http://localhost:3000'),
+    REDIS_HOST: z.string().default('localhost'),
+    REDIS_PORT: z.string().default('6379'),
+    REDIS_PASSWORD: z.string().default("")
+})
+
+const parsed=schema.parse(process.env);
+export const env = {
+    port :Number(parsed.PORT),
+    db:{
+        host:parsed.DB_HOST,
+        port:Number(parsed.DB_PORT),
+        username:parsed.DB_USERNAME,
+        password:parsed.DB_PASSWORD,
+        name:parsed.DB_NAME,
+        poolMax:Number(parsed.DB_POOL_MAX),
+        migrationExtension:parsed.DB_MIGRATION_EXTENSION,
+        migrationDirectory:path.resolve(import.meta.dirname,"../../../",parsed.DB_MIGRATION_DIRECTORY)
+
+    },
+    jwt:{
+        refreshSecret:parsed.REFRESH_SECRET,
+        accessSecret:parsed.ACCESS_SECRET,
+        refreshExpiresIn:parsed.REFRESH_EXPIRES_IN,
+        accessExpiresIn:parsed.ACCESS_EXPIRES_IN
+    },
+    isProduction: process.env.NODE_ENV === "production",
+    cors: {
+        origins: parsed.CORS_ORIGINS.split(','),
+    },
+    // redis
+    redis: {
+        host: parsed.REDIS_HOST,
+        port: Number(parsed.REDIS_PORT),
+        password: parsed.REDIS_PASSWORD,
+    }
+}
