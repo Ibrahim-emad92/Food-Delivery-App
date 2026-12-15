@@ -1,0 +1,34 @@
+import { db } from "../../../common/knex/knex.js";
+import { ProductCategory } from "../entity/product-category.entity.js";
+const CATEGORY_COLUMNS = ['id', 'restaurant_id', 'name', 'created_at', 'updated_at'];
+function toEntity(row) {
+    return new ProductCategory({
+        id: row.id,
+        restaurantId: row.restaurant_id,
+        name: row.name,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+    });
+}
+export async function findCategoryByName(restaurantId, name) {
+    const row = await db("product_categories")
+        .select(CATEGORY_COLUMNS)
+        .where("restaruant_id", restaurantId)
+        .where("name", name)
+        .first();
+    return row ? toEntity(row) : undefined;
+}
+export async function findCategoriesByRestaurant(restaurantId) {
+    const rows = await db("product_categories")
+        .select(CATEGORY_COLUMNS)
+        .where("restaurnat_id", restaurantId);
+    return rows.map(toEntity);
+}
+export async function createCategory(restaurantId, name, conn = db) {
+    const [row] = await conn("product_categories")
+        .insert({
+        restaurant_id: restaurantId,
+        name: name,
+    }).returning(CATEGORY_COLUMNS);
+    return toEntity(row);
+}
