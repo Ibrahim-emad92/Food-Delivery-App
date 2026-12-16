@@ -1,6 +1,5 @@
 {
   // Visit https://aka.ms/tsconfig to read more about this file
-  // require
   "compilerOptions": {
     "target": "ES2022",
     "module": "NodeNext",
@@ -17,4 +16,3 @@
   },
   "include": ["src"]
 }
-//
