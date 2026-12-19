@@ -69,6 +69,8 @@ Goal: a runnable Express app with the same conventions as `core-service` plus th
    # websocket
    WS_HEARTBEAT_SEC=30
    ```
+   Before migrating or starting the service, run `npm run db:create` to create missing configured hot and archive databases, then run `npm run migrate:all` and `CLUSTER=archive npm run migrate:all` as needed. Database creation connects to each shard's `postgres` maintenance database, so the configured PostgreSQL role needs `CREATEDB` privilege.
+
 4. `src/lib/config/env.ts` — zod schema covering all of the above; parses `REGIONS` and pulls the per-region DB triples.
 
 ### 0.2 Copy-from-core infra (verbatim unless noted)

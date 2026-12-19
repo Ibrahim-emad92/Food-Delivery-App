@@ -13,6 +13,7 @@
     "migrate:rollback": "knex --knexfile src/lib/knex/knexfile.ts migrate:rollback",
     "migrate:status": "knex --knexfile src/lib/knex/knexfile.ts migrate:status",
     "migrate:make": "knex --knexfile src/lib/knex/knexfile.ts migrate:make",
+    "db:create": "tsx scripts/create-databases.ts",
     "migrate:all": "tsx scripts/migrate-all.ts",
     "partitions:create": "tsx scripts/create-partitions.ts"
   },
@@ -28,7 +29,7 @@
     "cors": "^2.8.5",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
-    "helmet": "^8.1.0",
+    "helmet": "^8.3.1",
     "ioredis": "^5.10.1",
     "jsonwebtoken": "^9.0.3",
     "knex": "^3.1.0",
